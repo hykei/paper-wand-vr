@@ -1,0 +1,44 @@
+[package]
+name = "paper_wand_vr"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/hykei/paper-wand-vr"
+description = "Medieval Japanese paper-cartoon VR magic shooting RPG for Meta Quest 3S (Pure Rust OpenXR + Vulkan 1.1 Multiview)"
+
+[lib]
+name = "paper_wand_vr"
+crate-type = ["lib", "cdylib"]
+
+[[bin]]
+name = "paper_wand_vr_desktop"
+path = "src/main.rs"
+
+[dependencies]
+glam = { version = "0.29", features = ["bytemuck"] }
+bytemuck = { version = "1.21", features = ["derive"] }
+log = "0.4"
+
+# Meta Quest 3S (Android arm64-v8a): Direct OpenXR + Vulkan 1.1 Multiview (zero Bevy/wgpu overhead!)
+[target.'cfg(target_os = "android")'.dependencies]
+openxr = "0.21.1"
+ash = "0.38"
+android-activity = { version = "=0.6.0", features = ["native-activity"] }
+android_logger = "0.14"
+ndk-context = "0.1"
+
+# macOS / Desktop Preview: Lightweight winit + wgpu preview sharing the exact same Rust game simulation
+[target.'cfg(not(target_os = "android"))'.dependencies]
+winit = "0.30"
+wgpu = "29"
+pollster = "0.4"
+env_logger = "0.11"
+
+[profile.dev]
+opt-level = 1
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
